@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coupon Usage Audit - Responsive Prototype</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#07142f;
+      --muted:#68758c;
+      --line:#dce6f3;
+      --line-strong:#bfd0e7;
+      --primary:#0d1836;
+      --primary-2:#1e5eff;
+      --danger:#e5484d;
+      --danger-bg:#ffe8e9;
+      --success:#16a34a;
+      --success-bg:#def7e8;
+      --warning:#b45309;
+      --warning-bg:#fff0d2;
+      --blue-bg:#eaf2ff;
+      --blue-text:#0c4fc4;
+      --shadow:0 16px 40px rgba(8, 20, 47, .08);
+      --radius:18px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{min-height:100%; margin:0}
+    body{
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+      line-height:1.5;
+    }
+    button,input,select{font:inherit}
+    a{color:var(--primary-2); text-decoration:none; font-weight:700}
+    a:hover{text-decoration:underline}
+
+    .topbar{
+      min-height:66px;
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:10px clamp(16px, 3vw, 36px);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .user{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      direction:ltr;
+    }
+    .avatar{
+      width:42px;height:42px;border-radius:50%;
+      background:#5b55e9;color:#fff;font-weight:900;
+      display:grid;place-items:center;
+    }
+    .user strong{display:block;font-size:14px}
+    .user span{display:block;color:var(--muted);font-size:12px}
+    .top-actions{
+      display:flex;align-items:center;gap:18px;color:var(--muted);font-size:14px;
+      direction:ltr;
+    }
+
+    .page{
+      width:min(100% - 32px, 1280px);
+      margin:0 auto;
+      padding:28px 0 56px;
+    }
+
+    .page-head{
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:18px;
+      align-items:start;
+      margin-bottom:26px;
+    }
+    .back-btn{
+      border:1px solid var(--line-strong);
+      background:#fff;
+      color:var(--text);
+      border-radius:12px;
+      min-width:86px;
+      height:44px;
+      font-weight:800;
+      cursor:pointer;
+    }
+    .title-area{
+      text-align:right;
+      min-width:0;
+    }
+    .crumbs{color:var(--muted);font-size:13px;margin-bottom:8px}
+    h1{font-size:clamp(28px, 3vw, 40px);margin:0 0 6px;font-weight:900;letter-spacing:-.03em}
+    .subtitle{color:var(--muted);font-size:15px;margin:0}
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .metric{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:var(--shadow);
+      min-height:116px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      min-width:0;
+    }
+    .metric .label{color:var(--muted);font-size:14px}
+    .metric .value{font-weight:950;font-size:clamp(24px, 2.6vw, 32px);letter-spacing:-.03em;white-space:nowrap}
+    .metric .hint{color:var(--muted);font-size:12px}
+
+    .panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .usage-toolbar{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:16px;
+      align-items:center;
+      padding:20px;
+      border-bottom:1px solid var(--line);
+    }
+    .usage-title h2{
+      margin:0;
+      font-size:22px;
+      letter-spacing:-.02em;
+    }
+    .usage-title p{
+      margin:3px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-start;
+      direction:ltr;
+    }
+    .search{
+      width:min(320px, 36vw);
+      min-width:240px;
+      height:46px;
+      border:1px solid var(--line-strong);
+      border-radius:12px;
+      padding:0 14px;
+      background:#fff;
+      direction:rtl;
+    }
+    .btn{
+      height:46px;
+      border-radius:12px;
+      padding:0 16px;
+      border:1px solid var(--line-strong);
+      background:#fff;
+      color:var(--text);
+      font-weight:850;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .btn:hover{border-color:#8fa6c7}
+    .btn-primary{
+      background:var(--primary);
+      color:#fff;
+      border-color:var(--primary);
+    }
+    .btn-danger{
+      background:#fff7f7;
+      color:#c92a2a;
+      border-color:#ffb7b9;
+    }
+    .badge{
+      min-width:22px;height:22px;border-radius:999px;
+      display:inline-grid;place-items:center;
+      font-size:12px;font-weight:900;
+      background:var(--danger);
+      color:#fff;
+      padding:0 6px;
+    }
+    .icon{font-size:16px;line-height:1}
+
+    .chips{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:14px 20px;
+      border-bottom:1px solid var(--line);
+      background:#fbfdff;
+      min-height:60px;
+    }
+    .chip{
+      border:1px solid #bbd4ff;
+      background:#edf5ff;
+      color:#0c4fc4;
+      border-radius:999px;
+      padding:7px 11px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      font-weight:800;
+    }
+    .chip button{
+      border:0;background:transparent;color:inherit;
+      cursor:pointer;font-weight:950;padding:0;font-size:16px;
+    }
+
+    .table-wrap{overflow-x:auto}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1040px;
+      text-align:right;
+    }
+    th{
+      color:#334155;
+      font-size:12px;
+      font-weight:900;
+      padding:13px 16px;
+      background:#f8fbff;
+      border-bottom:1px solid var(--line);
+      white-space:nowrap;
+    }
+    td{
+      padding:16px;
+      border-bottom:1px solid var(--line);
+      font-size:14px;
+      white-space:nowrap;
+    }
+    tr:hover td{background:#fbfdff}
+    .role,.status{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:26px;
+      padding:3px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+    }
+    .role.customer{background:#edf0ff;color:#3432a8}
+    .role.staff{background:#f0e8ff;color:#5b21b6}
+    .role.agent{background:#fff5db;color:#925600}
+    .status.cancelled{background:var(--danger-bg);color:#b42328}
+    .status.completed{background:var(--blue-bg);color:var(--blue-text)}
+    .status.active{background:var(--success-bg);color:#087a2f}
+    .mobile-list{display:none}
+
+    .pagination{
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      padding:20px;
+      direction:ltr;
+    }
+    .page-btn{
+      min-width:38px;height:38px;border-radius:10px;
+      border:1px solid var(--line-strong);
+      background:#fff;font-weight:900;color:var(--text);
+      cursor:pointer;
+    }
+    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    .overlay{
+      position:fixed;inset:0;background:rgba(5, 12, 28, .45);
+      opacity:0;visibility:hidden;transition:.18s ease;
+      z-index:40;
+    }
+    .drawer{
+      position:fixed;
+      top:0;bottom:0;right:0;
+      width:min(440px, 100vw);
+      background:#fff;
+      z-index:50;
+      transform:translateX(105%);
+      transition:transform .22s ease;
+      box-shadow:-20px 0 45px rgba(8,20,47,.18);
+      display:flex;
+      flex-direction:column;
+      direction:rtl;
+    }
+    body.drawer-open{overflow:hidden}
+    body.drawer-open .overlay{opacity:1;visibility:visible}
+    body.drawer-open .drawer{transform:translateX(0)}
+
+    .drawer-head{
+      padding:22px 22px 16px;
+      border-bottom:1px solid var(--line);
+      flex:0 0 auto;
+    }
+    .drawer-head-row{
+      display:flex;
+      align-items:start;
+      justify-content:space-between;
+      gap:14px;
+    }
+    .drawer h3{margin:0;font-size:24px;letter-spacing:-.02em}
+    .drawer .helper{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .x{
+      width:42px;height:42px;border-radius:12px;
+      border:1px solid var(--line-strong);background:#fff;cursor:pointer;
+      font-size:20px;font-weight:900;
+    }
+    .drawer-body{
+      padding:18px 22px 110px;
+      overflow:auto;
+      flex:1 1 auto;
+    }
+    .filter-card{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      margin-bottom:14px;
+      background:#fff;
+    }
+    .filter-card h4{margin:0 0 12px;font-size:16px}
+    .field{margin-bottom:14px}
+    .field:last-child{margin-bottom:0}
+    .field label{
+      display:block;
+      color:#2d3a4f;
+      font-size:13px;
+      font-weight:900;
+      margin-bottom:6px;
+    }
+    .field input,.field select{
+      width:100%;
+      height:46px;
+      border:1px solid var(--line-strong);
+      border-radius:12px;
+      padding:0 12px;
+      background:#fff;
+      color:var(--text);
+    }
+    .field input:focus,.field select:focus,.search:focus{
+      outline:3px solid rgba(30,94,255,.16);
+      border-color:#6b91ff;
+    }
+    .date-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .note{
+      border:1px dashed #9bc3ff;
+      background:#f6fbff;
+      color:#416181;
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:13px;
+    }
+    .drawer-actions{
+      position:absolute;
+      bottom:0;left:0;right:0;
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:10px;
+      padding:16px;
+      border-top:1px solid var(--line);
+      background:#fff;
+      box-shadow:0 -12px 24px rgba(8,20,47,.06);
+    }
+
+    @media (max-width: 980px){
+      .page{width:min(100% - 24px, 900px);padding-top:20px}
+      .page-head{grid-template-columns:1fr;gap:12px}
+      .back-btn{justify-self:start}
+      .metrics{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .usage-toolbar{grid-template-columns:1fr;align-items:start}
+      .actions{justify-content:flex-end;direction:rtl}
+      .search{width:100%;min-width:0;order:1}
+      .btn-primary{order:2}
+      .btn{order:3}
+    }
+
+    @media (max-width: 760px){
+      .topbar{position:static}
+      .top-actions{gap:10px}
+      .user span{display:none}
+      .page{width:min(100% - 18px, 640px);padding-bottom:28px}
+      .metrics{grid-template-columns:1fr}
+      .metric{min-height:96px}
+      .usage-toolbar{padding:16px}
+      .actions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+      .actions .btn,.actions .search{width:100%;justify-content:center;order:unset}
+      .chips{padding:12px 16px;min-height:auto}
+      .table-wrap{display:none}
+      .mobile-list{display:grid;gap:12px;padding:14px;background:#fbfdff}
+      .usage-card{
+        background:#fff;
+        border:1px solid var(--line);
+        border-radius:16px;
+        padding:14px;
+        display:grid;
+        gap:10px;
+      }
+      .usage-card .row{
+        display:flex;
+        justify-content:space-between;
+        gap:12px;
+        border-bottom:1px solid #eef3f9;
+        padding-bottom:8px;
+      }
+      .usage-card .row:last-child{border-bottom:0;padding-bottom:0}
+      .usage-card .key{color:var(--muted);font-size:12px;font-weight:800}
+      .usage-card .val{font-size:13px;text-align:left;direction:ltr;font-weight:800}
+      .pagination{padding:14px;flex-wrap:wrap}
+      .drawer{
+        top:auto;
+        bottom:0;
+        right:0;
+        left:0;
+        width:100%;
+        max-height:92vh;
+        border-radius:22px 22px 0 0;
+        transform:translateY(105%);
+      }
+      body.drawer-open .drawer{transform:translateY(0)}
+      .drawer-body{padding:14px 16px 104px}
+      .drawer-head{padding:18px 16px 14px}
+      .drawer h3{font-size:21px}
+      .drawer-actions{grid-template-columns:1fr;position:absolute}
+      .date-grid{grid-template-columns:1fr}
+    }
+
+    @media (max-width:420px){
+      .page{width:min(100% - 12px, 380px)}
+      .topbar{padding-inline:12px}
+      h1{font-size:26px}
+      .usage-title h2{font-size:19px}
+      .drawer-actions{padding:12px}
+      .btn{height:44px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="user">
+      <div class="avatar">SA</div>
+      <div>
+        <strong>Super Admin</strong>
+        <span>superadmin@ctc-ksa.co</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span>🔔</span>
+      <span>English</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-head">
+      <button class="back-btn">رجوع</button>
+      <div class="title-area">
+        <div class="crumbs">لوحة التحكم › إدارة القسائم › استخدام الكوبون</div>
+        <h1>استخدام الكوبون: MAY05</h1>
+        <p class="subtitle">سجلات الاستخدام الفعلية لهذا الكوبون. الفلاتر تعرض القيم الموجودة في سجلات الاستخدام فقط.</p>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="ملخص الاستخدام">
+      <article class="metric">
+        <div class="label">إجمالي الاستخدامات</div>
+        <div class="value" id="totalUsage">20</div>
+        <div class="hint">جميع سجلات استخدام هذا الكوبون</div>
+      </article>
+      <article class="metric">
+        <div class="label">النتائج بعد الفلترة</div>
+        <div class="value" id="filteredCount">20</div>
+        <div class="hint">تتغير حسب الفلاتر الحالية</div>
+      </article>
+      <article class="metric">
+        <div class="label">عدد المستخدمين</div>
+        <div class="value" id="uniqueUsers">5</div>
+        <div class="hint">مستخدمون فعليون ضمن النتائج</div>
+      </article>
+      <article class="metric">
+        <div class="label">إجمالي الخصم</div>
+        <div class="value" id="discountTotal">1000 ر.س</div>
+        <div class="hint">محسوب من سجلات الاستخدام المعروضة</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="usage-toolbar">
+        <div class="usage-title">
+          <h2>سجلات استخدام الكوبون</h2>
+          <p id="resultNote">تم العثور على 20 عنصر. لا توجد فلاتر مفعّلة.</p>
+        </div>
+        <div class="actions">
+          <input class="search" id="quickSearch" type="search" placeholder="بحث سريع بالمستخدم أو رقم الحجز" />
+          <button class="btn btn-primary" id="openFilters" type="button">
+            <span class="icon">☰</span>
+            فلاتر التدقيق
+            <span class="badge" id="filterBadge" hidden>0</span>
+          </button>
+          <button class="btn" type="button">تصدير النتائج</button>
+        </div>
+      </div>
+
+      <div class="chips" id="chips" hidden></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المستخدم</th>
+              <th>الدور</th>
+              <th>رقم الحجز</th>
+              <th>تاريخ الاستخدام</th>
+              <th>حالة الحجز</th>
+              <th>فئة السيارة</th>
+              <th>منطقة الاستلام</th>
+              <th>منطقة الوصول</th>
+              <th>مصدر الحجز</th>
+              <th>قيمة الخصم</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="mobile-list" id="mobileRows"></div>
+
+      <div class="pagination">
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">‹</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <aside class="drawer" id="drawer" aria-label="فلاتر تدقيق الاستخدام">
+    <div class="drawer-head">
+      <div class="drawer-head-row">
+        <div>
+          <h3>فلاتر تدقيق الاستخدام</h3>
+          <p class="helper">استخدم الفلاتر عند الحاجة فقط. بعد التطبيق يتم إغلاق اللوحة لعرض النتائج مباشرة.</p>
+        </div>
+        <button class="x" id="closeDrawer" aria-label="إغلاق">×</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div class="filter-card">
+        <h4>المستخدم</h4>
+        <div class="field">
+          <label for="roleFilter">دور المستخدم</label>
+          <select id="roleFilter">
+            <option value="">كل الأدوار المستخدمة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <h4>بيانات الحجز</h4>
+        <div class="field">
+          <label for="statusFilter">حالة الحجز</label>
+          <select id="statusFilter">
+            <option value="">كل الحالات المستخدمة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="classFilter">فئة السيارة</label>
+          <select id="classFilter">
+            <option value="">كل الفئات المستخدمة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sourceFilter">مصدر الحجز</label>
+          <select id="sourceFilter">
+            <option value="">كل المصادر المستخدمة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <h4>المناطق</h4>
+        <div class="field">
+          <label for="pickupFilter">منطقة الاستلام</label>
+          <select id="pickupFilter">
+            <option value="">كل مناطق الاستلام المستخدمة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="returnFilter">منطقة الوصول</label>
+          <select id="returnFilter">
+            <option value="">كل مناطق الوصول المستخدمة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <h4>تاريخ الاستخدام</h4>
+        <div class="date-grid">
+          <div class="field">
+            <label for="dateFrom">تاريخ الاستخدام من</label>
+            <input id="dateFrom" type="date" />
+          </div>
+          <div class="field">
+            <label for="dateTo">تاريخ الاستخدام إلى</label>
+            <input id="dateTo" type="date" />
+          </div>
+        </div>
+      </div>
+
+      <div class="note">تظهر خيارات القوائم فقط من بيانات الاستخدام الفعلية للكوبون، حتى لا يختار المسؤول فلترًا يؤدي إلى نتائج فارغة مسبقًا.</div>
+    </div>
+
+    <div class="drawer-actions">
+      <button class="btn btn-danger" id="clearAll" type="button">مسح الكل</button>
+      <button class="btn" id="closeDrawer2" type="button">إغلاق</button>
+      <button class="btn btn-primary" id="applyFilters" type="button">تطبيق الفلاتر</button>
+    </div>
+  </aside>
+
+<script>
+  const data = [
+    {user:"غير متاح", role:"Customer", booking:"#137999", date:"2026-04-27T15:31:00", status:"ملغي", statusKey:"cancelled", car:"Sedan", pickup:"الرياض", ret:"الرياض", source:"Call Center", discount:50},
+    {user:"غير متاح", role:"Customer", booking:"#138001", date:"2026-04-27T15:36:00", status:"ملغي", statusKey:"cancelled", car:"Sedan", pickup:"الرياض", ret:"الرياض", source:"Call Center", discount:50},
+    {user:"غير متاح", role:"Staff", booking:"#138120", date:"2026-04-28T10:12:00", status:"ملغي", statusKey:"cancelled", car:"Sedan", pickup:"الرياض", ret:"المطار", source:"Call Center", discount:50},
+    {user:"Fahad Ali (#3442)", role:"Staff", booking:"#138230", date:"2026-04-29T11:10:00", status:"مكتمل", statusKey:"completed", car:"Sedan", pickup:"الرياض", ret:"المطار", source:"Mobile App", discount:50},
+    {user:"Omar Hammad (#3325)", role:"Customer", booking:"#137960", date:"2026-04-27T11:08:00", status:"مكتمل", statusKey:"completed", car:"SUV", pickup:"المطار", ret:"المطار", source:"Mobile App", discount:50},
+    {user:"Omar Hammad (#3325)", role:"Customer", booking:"#137961", date:"2026-04-27T11:21:00", status:"مكتمل", statusKey:"completed", car:"SUV", pickup:"المطار", ret:"المطار", source:"Mobile App", discount:50},
+    {user:"Agent User (#510)", role:"Agent", booking:"#139111", date:"2026-04-30T09:10:00", status:"نشط", statusKey:"active", car:"Luxury", pickup:"النسيم", ret:"الرياض", source:"Web", discount:50},
+    {user:"Omar Hammad (#3325)", role:"Customer", booking:"#139222", date:"2026-05-01T12:25:00", status:"نشط", statusKey:"active", car:"Luxury", pickup:"النسيم", ret:"المطار", source:"Web", discount:50}
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const rows = $("rows");
+  const mobileRows = $("mobileRows");
+  const chips = $("chips");
+  const badge = $("filterBadge");
+
+  const filters = {
+    role:"", status:"", car:"", source:"", pickup:"", ret:"", from:"", to:"", q:""
+  };
+
+  function uniqueValues(key){
+    return [...new Set(data.map(x => x[key]).filter(Boolean))].sort();
+  }
+
+  function fillSelect(id, key){
+    const select = $(id);
+    const first = select.querySelector("option");
+    select.innerHTML = "";
+    select.appendChild(first);
+    uniqueValues(key).forEach(v => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  fillSelect("roleFilter", "role");
+  fillSelect("statusFilter", "status");
+  fillSelect("classFilter", "car");
+  fillSelect("sourceFilter", "source");
+  fillSelect("pickupFilter", "pickup");
+  fillSelect("returnFilter", "ret");
+
+  function matches(item){
+    const q = filters.q.trim().toLowerCase();
+    if(q && !(`${item.user} ${item.booking}`.toLowerCase().includes(q))) return false;
+    if(filters.role && item.role !== filters.role) return false;
+    if(filters.status && item.status !== filters.status) return false;
+    if(filters.car && item.car !== filters.car) return false;
+    if(filters.source && item.source !== filters.source) return false;
+    if(filters.pickup && item.pickup !== filters.pickup) return false;
+    if(filters.ret && item.ret !== filters.ret) return false;
+    if(filters.from && item.date.slice(0,10) < filters.from) return false;
+    if(filters.to && item.date.slice(0,10) > filters.to) return false;
+    return true;
+  }
+
+  function activeEntries(){
+    const labels = {
+      q:"بحث", role:"الدور", status:"الحالة", car:"فئة السيارة", source:"مصدر الحجز",
+      pickup:"منطقة الاستلام", ret:"منطقة الوصول", from:"من", to:"إلى"
+    };
+    return Object.entries(filters).filter(([_,v]) => v).map(([k,v]) => [k, `${labels[k]}: ${v}`]);
+  }
+
+  function roleClass(role){
+    return role === "Staff" ? "staff" : role === "Agent" ? "agent" : "customer";
+  }
+
+  function render(){
+    const filtered = data.filter(matches);
+    $("filteredCount").textContent = filtered.length;
+    $("uniqueUsers").textContent = new Set(filtered.map(x => x.user)).size;
+    $("discountTotal").textContent = filtered.reduce((sum, x) => sum + x.discount, 0) + " ر.س";
+    $("resultNote").textContent = `تم العثور على ${filtered.length} عنصر. ${activeEntries().length ? activeEntries().length + " فلتر مفعّل" : "لا توجد فلاتر مفعّلة"}.`;
+
+    rows.innerHTML = filtered.map(item => `
+      <tr>
+        <td><a href="#">${item.user}</a></td>
+        <td><span class="role ${roleClass(item.role)}">${item.role}</span></td>
+        <td><a href="#">${item.booking}</a></td>
+        <td>${new Date(item.date).toLocaleString("en-GB", {hour:"2-digit", minute:"2-digit", year:"numeric", month:"2-digit", day:"2-digit"})}</td>
+        <td><span class="status ${item.statusKey}">${item.status}</span></td>
+        <td>${item.car}</td>
+        <td>${item.pickup}</td>
+        <td>${item.ret}</td>
+        <td>${item.source}</td>
+        <td><strong>${item.discount} ر.س</strong></td>
+      </tr>
+    `).join("");
+
+    mobileRows.innerHTML = filtered.map(item => `
+      <article class="usage-card">
+        <div class="row"><span class="key">المستخدم</span><span class="val"><a href="#">${item.user}</a></span></div>
+        <div class="row"><span class="key">الدور</span><span class="val"><span class="role ${roleClass(item.role)}">${item.role}</span></span></div>
+        <div class="row"><span class="key">رقم الحجز</span><span class="val"><a href="#">${item.booking}</a></span></div>
+        <div class="row"><span class="key">الحالة</span><span class="val"><span class="status ${item.statusKey}">${item.status}</span></span></div>
+        <div class="row"><span class="key">فئة السيارة</span><span class="val">${item.car}</span></div>
+        <div class="row"><span class="key">الاستلام / الوصول</span><span class="val">${item.pickup} / ${item.ret}</span></div>
+        <div class="row"><span class="key">مصدر الحجز</span><span class="val">${item.source}</span></div>
+        <div class="row"><span class="key">قيمة الخصم</span><span class="val">${item.discount} ر.س</span></div>
+      </article>
+    `).join("");
+
+    const entries = activeEntries();
+    chips.hidden = entries.length === 0;
+    chips.innerHTML = entries.map(([k,label]) => `<span class="chip">${label}<button type="button" data-remove="${k}">×</button></span>`).join("") + (entries.length ? `<button class="btn" id="clearChips" type="button">مسح الكل</button>` : "");
+    badge.hidden = entries.length === 0;
+    badge.textContent = entries.length;
+  }
+
+  function openDrawer(){ document.body.classList.add("drawer-open"); }
+  function closeDrawer(){ document.body.classList.remove("drawer-open"); }
+
+  $("openFilters").addEventListener("click", openDrawer);
+  $("overlay").addEventListener("click", closeDrawer);
+  $("closeDrawer").addEventListener("click", closeDrawer);
+  $("closeDrawer2").addEventListener("click", closeDrawer);
+
+  $("quickSearch").addEventListener("input", e => {
+    filters.q = e.target.value;
+    render();
+  });
+
+  $("applyFilters").addEventListener("click", () => {
+    filters.role = $("roleFilter").value;
+    filters.status = $("statusFilter").value;
+    filters.car = $("classFilter").value;
+    filters.source = $("sourceFilter").value;
+    filters.pickup = $("pickupFilter").value;
+    filters.ret = $("returnFilter").value;
+    filters.from = $("dateFrom").value;
+    filters.to = $("dateTo").value;
+    render();
+    closeDrawer();
+  });
+
+  function clearAll(){
+    Object.keys(filters).forEach(k => filters[k] = "");
+    $("quickSearch").value = "";
+    ["roleFilter","statusFilter","classFilter","sourceFilter","pickupFilter","returnFilter"].forEach(id => $(id).value = "");
+    $("dateFrom").value = "";
+    $("dateTo").value = "";
+    render();
+  }
+
+  $("clearAll").addEventListener("click", clearAll);
+
+  chips.addEventListener("click", (e) => {
+    const key = e.target?.dataset?.remove;
+    if(key){
+      filters[key] = "";
+      if(key === "q") $("quickSearch").value = "";
+      render();
+    }
+    if(e.target.id === "clearChips") clearAll();
+  });
+
+  render();
+</script>
+</body>
+</html>
